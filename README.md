@@ -16,8 +16,9 @@ python3 -m http.server -d docs 8000
 
 ## Deploying to Cloudflare Workers
 
-`wrangler.jsonc` serves `docs/` as static assets on a Worker named `thesis` (no Worker script).
-With `CLOUDFLARE_API_TOKEN` (needs **Workers Scripts: Edit**) and `CLOUDFLARE_ACCOUNT_ID` set:
+`wrangler.jsonc` serves `docs/` as static assets on a Worker named `thesis` (no Worker script), at the custom domain
+<https://thesis.sejin.kim>. With `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template: Workers Scripts
+and Workers Routes edit on the `sejin.kim` zone) and `CLOUDFLARE_ACCOUNT_ID` set:
 
 ```bash
 npm install

@@ -579,18 +579,39 @@
     render("t25");
   })();
 
+  /* ---------------- per-tooth vs whole-jaw (Table 5.6) ---------------- */
+  (function jaw() {
+    const w = $("#jaw");
+    if (!w) return;
+    const R = [
+      ["Whole-jaw mean dose", "0.46", 1.7, 248, 0],
+      ["Whole-jaw maximum dose", "1.00", 12.4, 0, 0],
+      ["Dosarex, per-tooth dose", "0.828", 2.7, 79, 1],
+      ["Dosarex, 2 Gy review margin", "0.930", 3.4, 32, 1],
+      ["Dosarex, 3 Gy review margin", "0.963", 3.9, 17, 1],
+      ["Dosarex, 5 Gy review margin", "0.976", 4.8, 11, 1],
+    ];
+    const maxF = 13;
+    $(".jaw-rows", w).innerHTML = R.map(([l, se, fl, miss, d]) => `
+      <div class="jaw-row${d ? " dx" : ""}">
+        <div class="jaw-lab">${l}<small>${miss} of 459 missed</small></div>
+        <div class="jaw-bar" aria-label="Sensitivity ${se}"><i><span style="width:${+se * 100}%"></span></i><b>${se}</b></div>
+        <div class="jaw-bar" aria-label="${fl}% of teeth flagged"><i><span style="width:${(fl / maxF) * 100}%"></span></i><b>${fl}%</b></div>
+      </div>`).join("");
+  })();
+
   /* ---------------- Dosarex stepper ---------------- */
   (function dosarex() {
     const w = $("#dx");
     if (!w) return;
     const S = [
-      ["Two independent inputs", "Each patient contributes a radiotherapy planning CT with its RTSTRUCT and RTDOSE, and a routine panoramic radiograph (panorex). Med-ImageTools handles the DICOM processing.", "fig-5-1"],
-      ["Curved planar reformation", "The medial curve of the mandible mask is computed and a straightening transform is applied to the CT and dose volumes. A depthwise maximum-intensity projection then gives a synthetic panorex and its matching dose projection.", "fig-5-1"],
-      ["Tooth segmentation in both images", "SemiT-SAM, fine-tuned on STS24-2Dxray, segments each tooth on the panorex. An nnU-Net trained on 150 annotated cases segments teeth on the projected CT, with a boundary class that separates touching teeth.", "fig-5-2"],
-      ["Matching teeth across modalities", "The centroid of every segmented tooth becomes a landmark. After centering and scaling both point sets, the Hungarian algorithm pairs each CT tooth with its panorex counterpart.", "fig-5-4"],
-      ["Landmark-based registration", "A similarity transform (rotation, uniform scaling, translation) is fitted to the matched pairs by least-median-of-squares, so a few wrong matches do not derail the alignment.", "fig-5-5"],
-      ["Dose into panoramic space", "The planning dose is carried through the same reformation and transform, expressing the 3D dose distribution in panorex pixel coordinates.", "fig-5-6"],
-      ["A dose on every tooth", "Mean dose is computed inside a dilated mask of each tooth and drawn onto the panorex the dentist already reads, ready to compare against the 70 Gy maxilla and 60 Gy mandible extraction thresholds.", "fig-5-7"],
+      ["Two independent inputs", "Each patient contributes a planning CT with its structure set (including the mandible contour) and planned dose, and a routine panoramic radiograph (panorex). The two are processed separately until registration.", "fig-5-1"],
+      ["Curved planar reformation", "The mandible contour gives a centreline along the dental arch. A straightening transform unfolds the CT and the dose together, and averaging over a 30 mm bucco-lingual slab yields a panorex-like projected CT and dose map at 1 mm pixels.", "fig-5-1"],
+      ["Tooth segmentation in both images", "SemiT-SAM, fine-tuned on the STS24 panoramic dataset, finds each tooth on the panorex and its tooth class. A 2D nnU-Net predicts tooth interior and boundary on the projected CT, and touching teeth are split into separate instances.", "fig-5-2"],
+      ["Matching teeth across modalities", "Each tooth’s centroid becomes a landmark. Both landmark sets are normalized, so the Hungarian algorithm pairs teeth by their arrangement rather than by image scale. Extra teeth in either image are left unmatched.", "fig-5-4"],
+      ["Landmark-based registration", "A four-parameter similarity transform (rotation, uniform scale, translation) is fitted by least-median-of-squares, which tolerates a few wrong matches. Patients with a registration error above 8 mm, one tooth width, fail quality control.", "fig-5-5"],
+      ["Dose into panoramic space", "The projected dose map, already aligned with the projected CT, is resampled and warped onto the panorex with the same transform. Regions outside the CT field of view carry no dose.", "fig-5-6"],
+      ["A dose on every tooth", "Mean dose is taken inside each tooth mask dilated by about 1 mm to include the alveolar bone, and drawn on the panorex the dentist already reads, ready to compare with the CDON thresholds of 70 Gy (maxilla) and 60 Gy (mandible).", "fig-5-7"],
     ];
     const tabs = $$(".dx-track button", w), h = $("#dxH"), p = $("#dxP"), fb = $("#dxFig");
     let fig = "fig-5-1";

@@ -84,9 +84,9 @@ CHAPTERS = {
         "make better informed and more granular decisions to manage tooth extraction and osteoradionecrosis.",
         lede_label="Hypothesis",
         stats=[
-            ("885", "RADCURE patients with both a planning dose and a panorex"),
-            ("70 / 60 Gy", "prophylactic extraction thresholds, maxilla / mandible"),
-            ("0", "manual contours or operator steps in the pipeline"),
+            ("14,564", "teeth from 712 patients given a planning dose on their panorex, with no manual contouring"),
+            ("1.07 Gy", "median per-tooth difference between panorex and planning CT, 1.5% of a 70 Gy prescription"),
+            ("99.3%", "of teeth classified the same against the CDON extraction threshold"),
         ],
     ),
     6: dict(
@@ -110,10 +110,11 @@ SHORT = {
 # Interactive widgets, inserted after the element with the given id
 WIDGETS = {
     "fig-3-5": "widget_negctrl.html",
-    "s3-4-3": "widget_scarf.html",
+    "s3-5-3": "widget_scarf.html",
     "tbl-4-3": "widget_forest.html",
     "tbl-4-4": "widget_threshold.html",
     "s5-2": "widget_dosarex.html",
+    "tbl-5-6": "widget_jaw.html",
 }
 
 
@@ -175,6 +176,9 @@ class Builder:
             t.unwrap()
         for t in s.find_all("blockquote"):
             t.unwrap()
+        for h in s.find_all(["h1", "h2", "h3", "h4"]):
+            if not h.get_text(strip=True):
+                h.decompose()
         for t in s.find_all("colgroup"):
             t.decompose()
         for t in s.find_all(["table", "td", "th", "col"]):
@@ -363,13 +367,39 @@ class Builder:
         if thead and (tbody is None or not tbody.find("tr")):
             hrows = thead.find_all("tr", recursive=False)
             if len(hrows) > 2:
+                # keep leading rows without numbers as (multi-level) header rows
+                span = lambda tr: sum(int(c.get("colspan", 1)) for c in tr.find_all(["th", "td"], recursive=False))
+                widest = max(span(tr) for tr in hrows)
+                keep = 1
+                while keep < min(3, len(hrows)):
+                    tr = hrows[keep]
+                    cells = tr.find_all(["th", "td"], recursive=False)
+                    sub = span(tr) < widest or (cells and not cells[0].get_text(strip=True))
+                    if re.search(r"\d", tr.get_text()) or not sub:
+                        break
+                    keep += 1
                 tb = tbody or s.new_tag("tbody")
-                for tr in hrows[1:]:
+                for tr in hrows[keep:]:
                     for c in tr.find_all("th", recursive=False):
                         c.name = "td"
                     tb.append(tr.extract())
                 if tbody is None:
                     table.append(tb)
+        # Word drops vertical merges: pad short header rows on the left so sub-headers line up
+        if thead:
+            hrows = thead.find_all("tr", recursive=False)
+            width = lambda tr: sum(int(c.get("colspan", 1)) for c in tr.find_all(["th", "td"], recursive=False))
+            full = max((width(tr) for tr in table.find_all("tr")), default=0)
+            for i, tr in enumerate(hrows[1:], start=1):
+                # columns already occupied by cells spanning down from earlier header rows
+                carried = sum(
+                    int(c.get("colspan", 1))
+                    for j in range(i)
+                    for c in hrows[j].find_all(["th", "td"], recursive=False)
+                    if int(c.get("rowspan", 1)) > i - j
+                )
+                for _ in range(full - width(tr) - carried):
+                    tr.insert(0, s.new_tag("th"))
         # Row-level alignment: label cell with one extra (header) paragraph
         for tr in table.find_all("tr"):
             cells = tr.find_all(["td", "th"], recursive=False)

@@ -322,6 +322,7 @@ figcaption .cite { font-size: .7em; }
 .tbl tbody tr:hover > * { background: color-mix(in oklab, var(--c) 5%, transparent); }
 .prose .tbl td p, .prose .tbl th p, .tbl td p, .tbl th p { margin: 0; min-height: 1.45em; font-size: inherit; line-height: inherit; max-width: none; }
 .tbl .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl tbody td:first-child { min-width: 8.5rem; }
 .tbl td.dot { color: var(--c); text-align: center; }
 .tbl table.t-41 th[scope="row"] { font-weight: 400; color: var(--ink-2); min-width: 220px; }
 .tbl table.t-41 th[scope="row"] p:first-child { font-weight: 600; color: var(--ink); }
@@ -433,6 +434,25 @@ figcaption .cite { font-size: .7em; }
 .dots i.pos.flag { box-shadow: 0 0 0 2px var(--surface) inset; }
 .prose .widget .thr-read { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-2); min-height: 3.2em; }
 .thr-read b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* per-tooth vs whole-jaw */
+.jaw-headrow, .jaw-row { display: grid; grid-template-columns: minmax(150px, 15rem) minmax(0, 1fr) minmax(0, 1fr); gap: 10px 18px; align-items: center; }
+.jaw-headrow { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.jaw-rows { display: grid; }
+.jaw-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.jaw-lab { font-size: 14px; line-height: 1.25; }
+.jaw-lab small { display: block; font: 500 11px/1.4 var(--mono); color: var(--ink-3); }
+.jaw-row.dx .jaw-lab { font-weight: 600; }
+.jaw-bar { display: grid; grid-template-columns: minmax(0, 1fr) 5.5ch; gap: 10px; align-items: center; }
+.jaw-bar i { position: relative; display: block; height: 20px; background: var(--sunk); border-radius: 6px; overflow: hidden; }
+.jaw-bar span { position: absolute; inset: 0 auto 0 0; background: var(--ink-3); border-radius: 6px; opacity: .55; }
+.jaw-row.dx .jaw-bar span { background: var(--c); opacity: .85; }
+.jaw-bar b { font: 600 12px/1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 640px) {
+  .jaw-headrow { display: none; }
+  .jaw-row { grid-template-columns: 1fr 1fr; }
+  .jaw-lab { grid-column: 1 / -1; }
+}
 
 /* Dosarex stepper */
 .dx-track { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 6px; position: relative; }
