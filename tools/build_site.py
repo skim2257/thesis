@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+from html import escape
 import json
 import re
 import subprocess
@@ -168,6 +169,7 @@ class Builder:
         self.fig_ids: set[str] = set()
         self.sec_ids: set[str] = set()
         self.figures: list[dict] = []
+        self.index: list[dict] = []  # every captioned figure and table, in document order
 
     # -- generic cleanup ---------------------------------------------------
     def clean(self):
@@ -230,6 +232,7 @@ class Builder:
         new["loading"] = "lazy"
         new["decoding"] = "async"
         new["alt"] = ""
+        new["style"] = f"--w:{meta['w']}px"  # lets CSS reserve the box before the image loads
         return new
 
     @staticmethod
@@ -330,7 +333,33 @@ class Builder:
             fc.append(body)
             fig.append(fc)
             self.figures.append(dict(id=fid, label=label))
+            first = fig.find("img")
+            self.add_index(fid, label, body, thumb=first)
         return fig
+
+    def add_index(self, fid: str, label: str, body: Tag, thumb: Tag | None = None):
+        """Short title for the figure/table index: the caption's bold lead, else its first sentence."""
+        body = copy.copy(body)
+        for sup in body.find_all("sup"):  # 10^3^, mm^3^ -> 10³, mm³
+            sup.replace_with(sup.get_text().translate(str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")))
+        for sub in body.find_all("sub"):
+            sub.replace_with(sub.get_text().translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")))
+        lead = body.find("strong")
+        text = lead.get_text() if lead is not None else ""
+        if len(text.strip()) < 12:
+            text = body.get_text()
+            m = re.match(r"(.+?[.!?])(\s|$)", text)
+            text = m.group(1) if m else text
+        text = re.sub(r"\s*\[[^\]]*\d{4}[^\]]*\]", "", text)  # drop citations
+        text = re.sub(r"\s+", " ", text).strip(" .:;,")
+        if len(text) > 150:
+            text = text[:147].rsplit(" ", 1)[0] + "…"
+        m = re.match(r"(Supplementary )?(Figure|Table) (\d+)", label)
+        group = "S" if m.group(1) else int(m.group(3))  # chapter number, or "S" for supplementary
+        self.index.append(dict(
+            id=fid, label=label, kind=m.group(2).lower(), group=group, title=text,
+            thumb=None if thumb is None else dict(src=thumb["src"], w=thumb["width"], h=thumb["height"]),
+        ))
 
     def build_table(self, table: Tag, cap: Tag | None) -> Tag:
         s = self.soup
@@ -349,6 +378,7 @@ class Builder:
                 body.append(c)
             fc.append(body)
             fig.append(fc)
+            self.add_index(fid, label, body)
         wrap = s.new_tag("div", attrs={"class": "tbl-scroll", "tabindex": "0"})
         self.fix_table(table, fig.get("id"))
         wrap.append(table)
@@ -857,6 +887,43 @@ def render(docx: Path, out_dir: Path, art_path: Path):
         rail_html = "".join(rail)
 
         nfig_total = len([f for f in b.figures])
+
+        # Figure & table index, grouped by chapter
+        groups: dict = {}
+        for it in b.index:
+            groups.setdefault(it["group"], []).append(it)
+        # Prefer the short titles from the manuscript's own List of Figures / List of Tables
+        listed = {}
+        for n in part("List of Tables") + part("List of Figures"):
+            m = re.match(r"^((?:Supplementary )?(?:Figure|Table) \d+(?:\.\d+)?)\s*[.:]\s*(.+)$", n.get_text(" ", strip=True))
+            if m:
+                title = re.sub(r"\s*\(Ch\.\s*[\d.]+\)$", "", m.group(2)).strip(" .")
+                listed[m.group(1)] = re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", title)[0]
+        for it in b.index:
+            it["title"] = escape(listed.get(it["label"]) or it["title"], quote=False)
+        idx_html = []
+        for g, items in groups.items():
+            if g == "S":
+                head, color = '<span class="idx-ch">Appendix</span>Supplementary materials', "var(--ink-3)"
+            else:
+                head, color = f'<span class="idx-ch">Chapter {g}</span>{SHORT[g]}', f"var(--c{g})"
+            lis = []
+            for it in items:
+                if it["thumb"]:
+                    t = it["thumb"]
+                    media = (f'<span class="idx-thumb"><img src="{t["src"]}" width="{t["w"]}" height="{t["h"]}" '
+                             f'loading="lazy" decoding="async" alt=""></span>')
+                else:
+                    media = '<span class="idx-thumb idx-tbl" aria-hidden="true"><i></i></span>'
+                lis.append(
+                    f'<li data-kind="{it["kind"]}"><a class="idx-item" href="#{it["id"]}">{media}'
+                    f'<span class="idx-label">{it["label"]}</span><span class="idx-title">{it["title"]}</span></a></li>'
+                )
+            idx_html.append(
+                f'<div class="idx-group" style="--c: {color}"><h3>{head}</h3><ol class="idx-list">{"".join(lis)}</ol></div>'
+            )
+        n_idx_fig = sum(1 for it in b.index if it["kind"] == "figure")
+        n_idx_tbl = sum(1 for it in b.index if it["kind"] == "table")
         replacements = {
             "{{RAIL}}": rail_html,
             "{{ABSTRACT}}": "\n".join(abstract),
@@ -868,6 +935,8 @@ def render(docx: Path, out_dir: Path, art_path: Path):
             "{{GLOSSARY}}": gloss_html,
             "{{SUPP}}": "\n".join(supp),
             "{{NFIG}}": str(nfig_total),
+            "{{INDEX}}": "\n".join(idx_html),
+            "{{IDX_COUNTS}}": f"{n_idx_fig} figures · {n_idx_tbl} tables",
             "{{NREF}}": str(nref),
             "{{NCH}}": str(len(chapters)),
             "{{COHORT}}": (SRC / "widget_cohort.html").read_text(),

@@ -60,6 +60,7 @@
       </ol>
       <ol class="rail-chs">{{RAIL}}</ol>
       <ol class="rail-back">
+        <li><a href="#figures" data-target="figures">Figures &amp; tables</a></li>
         <li><a href="#publications" data-target="publications">Publications</a></li>
         <li><a href="#references" data-target="references">References</a></li>
         <li><a href="#glossary" data-target="glossary">Abbreviations</a></li>
@@ -103,6 +104,18 @@
 {{COHORT}}
 
 {{CHAPTERS}}
+
+    <section class="back" id="figures" data-short="Figures &amp; tables">
+      <header class="back-head"><p class="back-k">{{IDX_COUNTS}}</p><h2>Figures &amp; tables</h2></header>
+      <div class="seg idx-filter" role="radiogroup" aria-label="Show">
+        <button type="button" role="radio" aria-checked="true" data-k="all">All</button>
+        <button type="button" role="radio" aria-checked="false" data-k="figure">Figures</button>
+        <button type="button" role="radio" aria-checked="false" data-k="table">Tables</button>
+      </div>
+      <div class="idx-groups" id="idxGroups">
+{{INDEX}}
+      </div>
+    </section>
 
     <section class="back" id="publications" data-short="Publications">
       <header class="back-head"><p class="back-k">Statement of contributions</p><h2>Publications</h2></header>

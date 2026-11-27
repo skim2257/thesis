@@ -245,7 +245,8 @@
         const rail = $("#rail");
         if (window.innerWidth >= 1200) {
           const ar = a.getBoundingClientRect(), rr = rail.getBoundingClientRect();
-          if (ar.top < rr.top + 40 || ar.bottom > rr.bottom - 40) rail.scrollTo({ top: rail.scrollTop + ar.top - rr.top - rr.height / 3, behavior: reduce ? "auto" : "smooth" });
+          // Instant, not smooth: in Chrome a second smooth scroll cancels the page's own smooth scroll mid-jump.
+          if (ar.top < rr.top + 40 || ar.bottom > rr.bottom - 40) rail.scrollTop += ar.top - rr.top - rr.height / 3;
         }
       }
     }
@@ -393,6 +394,31 @@
   }
   filter.addEventListener("input", runFilter);
   runFilter();
+
+  /* ---------------- figure & table index ---------------- */
+  (function figIndex() {
+    const seg = $$(".idx-filter button");
+    if (!seg.length) return;
+    const groups = $$(".idx-group");
+    seg.forEach((b) => b.addEventListener("click", () => {
+      seg.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      const k = b.dataset.k;
+      groups.forEach((g) => {
+        let any = false;
+        $$("li", g).forEach((li) => { const on = k === "all" || li.dataset.kind === k; li.hidden = !on; any = any || on; });
+        g.hidden = !any;
+      });
+    }));
+    // highlight the figure or table you jump to
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest(".idx-item, a.xref");
+      if (!a) return;
+      const el = document.getElementById(a.getAttribute("href").slice(1));
+      if (!el || !el.matches("figure")) return;
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 1800);
+    });
+  })();
 
   /* ---------------- copy BibTeX ---------------- */
   const copyBtn = $("#copyBib");

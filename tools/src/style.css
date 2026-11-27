@@ -300,7 +300,7 @@ sup { line-height: 0; }
 .fig-zoom::after { content: "Enlarge"; position: absolute; top: 12px; right: 12px; font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #0c1420; background: rgb(255 255 255 / .9); border: 1px solid #d8dfe7; padding: 7px 10px; border-radius: 999px; opacity: 0; transform: translateY(-4px); transition: opacity .2s, transform .2s; }
 .fig-zoom:hover::after, .fig-zoom:focus-visible::after { opacity: 1; transform: none; }
 @media (hover: none) { .fig-zoom::after { opacity: .9; transform: none; } }
-.fig-media img { display: block; margin-inline: auto; max-height: 78vh; width: auto; }
+.fig-media img { display: block; margin-inline: auto; width: min(100%, var(--w, 100%)); height: auto; max-height: 78vh; object-fit: contain; }
 .fig-stack { display: grid; gap: 14px; }
 .fig-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: end; }
 .fig-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -504,6 +504,25 @@ figcaption .cite { font-size: .7em; }
 .gloss div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .gloss dt { font: 600 12.5px/1.6 var(--mono); color: var(--ink); word-break: break-word; }
 .gloss dd { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+/* figure & table index */
+.idx-filter { margin: 0 0 8px; }
+.idx-group { margin-top: 36px; }
+.idx-group h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.idx-ch { font: 600 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.idx-item { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 10px 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
+.idx-item:hover { border-color: var(--c); transform: translateY(-2px); }
+.idx-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 9px; background: var(--figbg); overflow: hidden; margin-bottom: 4px; }
+.idx-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.idx-tbl { background: var(--sunk); }
+.idx-tbl i { display: block; width: 46%; height: 52%; border-radius: 4px; border: 1.5px solid color-mix(in oklab, var(--c) 55%, transparent);
+  background:
+    linear-gradient(color-mix(in oklab, var(--c) 30%, transparent), color-mix(in oklab, var(--c) 30%, transparent)) 0 0 / 100% 22% no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 18%, color-mix(in oklab, var(--c) 30%, transparent) 18% 19.5%); }
+.idx-label { font: 600 11.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); padding-inline: 4px; }
+.idx-title { font-size: 14px; line-height: 1.4; color: var(--ink-2); padding-inline: 4px; }
+.fig.flash .fig-zoom, .tbl.flash .tbl-scroll { box-shadow: 0 0 0 3px color-mix(in oklab, var(--c) 45%, transparent); transition: box-shadow .4s; }
 
 .prose-supp { padding-inline: 0; padding-top: 0; }
 .prose-supp .fig, .prose-supp .tbl { --c: var(--c4); }
