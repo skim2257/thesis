@@ -16,9 +16,15 @@ python3 -m http.server -d docs 8000
 
 ## Deploying to Cloudflare Workers
 
-`wrangler.jsonc` serves `docs/` as static assets on a Worker named `thesis` (no Worker script), at the custom domain
-<https://thesis.sejin.kim>. With `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template: Workers Scripts
-and Workers Routes edit on the `sejin.kim` zone) and `CLOUDFLARE_ACCOUNT_ID` set:
+Live at <https://thesis.sejin.kim>, served by a Worker named `thesis` (`wrangler.jsonc`).
+The page and figures are bundled into the Worker script itself (`tools/worker/`): `npm run deploy`
+regenerates `build/worker/manifest.js` from `docs/` and uploads one script. This avoids Wrangler's
+static-assets upload, which authenticates with a temporary upload token that some proxies overwrite.
+The free plan caps a script at 3 MB compressed; the current bundle is about 2.9 MB, so lower
+`MAX_FIG_WIDTH` or `WEBP_QUALITY` in `tools/build_site.py` if figures are added.
+
+With `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template: Workers Scripts and Workers
+Routes edit on the `sejin.kim` zone) and `CLOUDFLARE_ACCOUNT_ID` set:
 
 ```bash
 npm install

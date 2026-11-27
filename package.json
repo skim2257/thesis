@@ -3,8 +3,9 @@
   "private": true,
   "scripts": {
     "build": "python3 tools/build_site.py",
-    "preview": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "manifest": "node tools/worker/gen_manifest.mjs",
+    "preview": "node tools/worker/gen_manifest.mjs && wrangler dev",
+    "deploy": "node tools/worker/gen_manifest.mjs && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.163.0"

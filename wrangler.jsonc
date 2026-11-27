@@ -1,14 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thesis",
+  "main": "tools/worker/index.js",
   "compatibility_date": "2026-11-01",
-  // Static site only: Cloudflare serves docs/ directly, no Worker script needed.
-  "assets": {
-    "directory": "./docs",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
-  },
-  // Served only at the custom domain; the sejin.kim zone must be on this Cloudflare account.
+  // The page and its figures are bundled into the script as modules (npm run deploy
+  // regenerates build/worker/manifest.js from docs/ first).
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.webp", "**/*.png", "**/*.jpg"], "fallthrough": true }
+  ],
+  // Served only at the custom domain; the sejin.kim zone is on this Cloudflare account.
   "routes": [{ "pattern": "thesis.sejin.kim", "custom_domain": true }],
   "workers_dev": false
 }
