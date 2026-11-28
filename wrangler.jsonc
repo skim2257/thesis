@@ -9,7 +9,11 @@
     { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.webp", "**/*.png", "**/*.jpg"], "fallthrough": true }
   ],
-  // Served only at the custom domain; the sejin.kim zone is on this Cloudflare account.
-  "routes": [{ "pattern": "thesis.sejin.kim", "custom_domain": true }],
+  // Served at thesis.sejin.kim; dr.sejin.kim 301-redirects to it (see tools/worker/index.js).
+  // The sejin.kim zone is on this Cloudflare account.
+  "routes": [
+    { "pattern": "thesis.sejin.kim", "custom_domain": true },
+    { "pattern": "dr.sejin.kim", "custom_domain": true }
+  ],
   "workers_dev": false
 }

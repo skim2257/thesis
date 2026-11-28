@@ -16,7 +16,7 @@ python3 -m http.server -d docs 8000
 
 ## Deploying to Cloudflare Workers
 
-Live at <https://thesis.sejin.kim>, served by a Worker named `thesis` (`wrangler.jsonc`).
+Live at <https://thesis.sejin.kim> (<https://dr.sejin.kim> redirects there), served by a Worker named `thesis` (`wrangler.jsonc`).
 The page and figures are bundled into the Worker script itself (`tools/worker/`): `npm run deploy`
 regenerates `build/worker/manifest.js` from `docs/` and uploads one script. This avoids Wrangler's
 static-assets upload, which authenticates with a temporary upload token that some proxies overwrite.

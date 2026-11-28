@@ -6,8 +6,16 @@ const SECURITY = {
   "referrer-policy": "strict-origin-when-cross-origin",
 };
 
+// Every domain attached to the Worker other than the canonical one permanently redirects to it.
+const CANONICAL = "thesis.sejin.kim";
+
 export default {
   async fetch(request) {
+    const url = new URL(request.url);
+    if (url.hostname !== CANONICAL && !url.hostname.endsWith(".workers.dev") && url.hostname !== "localhost") {
+      // Browsers keep any #anchor across the redirect, so deep links survive.
+      return Response.redirect(`https://${CANONICAL}${url.pathname}${url.search}`, 301);
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD", ...SECURITY } });
     }
